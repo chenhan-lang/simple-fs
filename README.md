@@ -12,6 +12,20 @@
 - 单个文件最大 4096 字节（`MAX_DATA_SIZE`）
 - 不持久化，断电 / 卸载即清空
 
+## 源码结构
+
+按 Linux 内核文件系统的惯例拆分为多个文件：
+
+| 文件          | 职责                                                       |
+| ------------- | ---------------------------------------------------------- |
+| `simplefs.h`  | 共享结构体、常量、`SIMPLEFS_I()` 宏与跨文件声明            |
+| `super.c`     | 超级块初始化、挂载/卸载、`file_system_type` 注册、模块入口 |
+| `inode.c`     | inode 号分配、全局 inode 表、VFS inode 生命周期与 `iget`/`new_inode` |
+| `namei.c`     | 目录的 inode 操作：lookup / create / mkdir / mknod / unlink / rmdir |
+| `file.c`      | 普通文件操作：read / write（直接读写内存缓冲，无页缓存）  |
+| `dir.c`       | 目录文件操作：readdir（`iterate_shared`）                 |
+| `Makefile`    | 内核模块构建脚本                                           |
+
 ## 依赖
 
 需要与**当前运行内核版本一致**的内核开发头文件（kernel-devel）。
@@ -31,7 +45,7 @@ cd ~/simple-fs
 make
 ```
 
-编译成功后会生成 `simplefs.ko` 内核模块。
+编译成功后会生成 `simplefs.ko` 内核模块（由 `super.o inode.o namei.o file.o dir.o` 链接而成）。
 
 编译时可能出现两条**可忽略**的提示：
 
@@ -97,14 +111,6 @@ sudo rmmod simplefs
 ```bash
 dmesg | tail
 ```
-
-## 文件说明
-
-| 文件          | 说明                          |
-| ------------- | ----------------------------- |
-| `simplefs.c`  | 文件系统模块源码              |
-| `Makefile`    | 内核模块构建脚本              |
-| `simplefs.ko` | 编译产物（加载用）            |
 
 ## 许可
 
