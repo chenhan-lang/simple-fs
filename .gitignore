@@ -1,0 +1,14 @@
+# kbuild / module build artifacts
+*.o
+*.o.d
+*.o.cmd
+*.ko
+*.ko.cmd
+*.mod
+*.mod.c
+*.mod.o
+*.mod.o.cmd
+*.symvers
+modules.order
+.tmp_versions/
+.*.cmd
